@@ -111,7 +111,7 @@
   <p id="meldung" class="meldung" role="status"></p>
 
   <footer>
-    Ein Angebot der Ortsgemeinde Dörsdorf
+    Ein Angebot der Ortsgemeinde Dörsdorf · Dorfgemeinschaftshaus
   </footer>
 </main>
 
@@ -120,8 +120,9 @@
    EINSTELLUNGEN – an den Router anpassen
    ========================================================= */
 var GAST_BENUTZER = "gast";          // Benutzer unter Services → Hotspot → User Management → Users
-var GAST_PASSWORT = "Gast1234"; // dessen Passwort
+var GAST_PASSWORT = "Doersdorf-WLAN"; // dessen Passwort
 var UAM_SECRET    = "";              // wie im Feld "UAM Secret" der Hotspot-Instanz (leer lassen, wenn dort leer)
+var PASSWORT_CODIEREN = true;        // true = wie "Password encoding: on" im Router, false = wie "off"
 var ROUTER_IP     = "192.168.2.1";   // nur Notlösung, falls der Router "uamip" nicht mitschickt
 var ROUTER_PORT   = "3990";          // nur Notlösung, falls der Router "uamport" nicht mitschickt
 var NACH_LOGIN    = "https://www.google.de"; // Ziel, wenn keine ursprüngliche Adresse bekannt ist
@@ -258,7 +259,9 @@ function codierePasswort(passwort, challengeHex, secret) {
     meldung.textContent = "Verbinde …";
     var url = "http://" + uamip + ":" + uamport + "/logon" +
       "?username=" + encodeURIComponent(GAST_BENUTZER) +
-      "&password=" + codierePasswort(GAST_PASSWORT, challenge, UAM_SECRET) +
+      "&password=" + (PASSWORT_CODIEREN
+        ? codierePasswort(GAST_PASSWORT, challenge, UAM_SECRET)
+        : encodeURIComponent(GAST_PASSWORT)) +
       "&userurl=" + encodeURIComponent(ziel);
     location.href = url;
   });
