@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DGH Dörsdorf – Dorf-WLAN</title>
+<title>DGH Dörsdorf – WLAN DGH-Gast</title>
 <style>
   :root {
     --blau: #0054a6;
@@ -111,7 +111,7 @@
   <p id="meldung" class="meldung" role="status"></p>
 
   <footer>
-    Ein Angebot der Ortsgemeinde Dörsdorf
+    Ein Angebot der Ortsgemeinde Dörsdorf · Dorfgemeinschaftshaus
   </footer>
 </main>
 
@@ -122,7 +122,7 @@
 var GAST_BENUTZER = "gast";          // Benutzer unter Services → Hotspot → User Management → Users
 var GAST_PASSWORT = "Gast1234"; // dessen Passwort
 var UAM_SECRET    = "";              // wie im Feld "UAM Secret" der Hotspot-Instanz (leer lassen, wenn dort leer)
-var PASSWORT_CODIEREN = true;        // true = wie "Password encoding: on" im Router, false = wie "off"
+var PASSWORT_CODIEREN = false;       // false = wie "Password encoding: off" im Router, true = wie "on"
 var ROUTER_IP     = "192.168.2.1";   // nur Notlösung, falls der Router "uamip" nicht mitschickt
 var ROUTER_PORT   = "3990";          // nur Notlösung, falls der Router "uamport" nicht mitschickt
 var NACH_LOGIN    = "https://www.google.de"; // Ziel, wenn keine ursprüngliche Adresse bekannt ist
@@ -246,14 +246,16 @@ function codierePasswort(passwort, challengeHex, secret) {
   if (res === "failed" || res === "reject") {
     zeigeFehler("Die Anmeldung hat nicht geklappt. Bitte versuche es noch einmal.");
   }
-  if (!challenge) {
-    zeigeFehler("Bitte verbinde dich zuerst mit dem WLAN „Dorf-WLAN“ und öffne dann eine beliebige Internetseite.");
+  // Mit Codierung braucht die Seite die "challenge" vom Router, ohne Codierung nicht.
+  var bereit = PASSWORT_CODIEREN ? !!challenge : true;
+  if (!bereit || (!PASSWORT_CODIEREN && !location.search)) {
+    zeigeFehler("Bitte verbinde dich zuerst mit dem WLAN „DGH-Gast“ und öffne dann eine beliebige Internetseite.");
   }
 
-  haken.addEventListener("change", function () { knopf.disabled = !haken.checked || !challenge; });
+  haken.addEventListener("change", function () { knopf.disabled = !haken.checked || !bereit; });
 
   knopf.addEventListener("click", function () {
-    if (!haken.checked || !challenge) return;
+    if (!haken.checked || !bereit) return;
     knopf.disabled = true;
     meldung.className = "meldung";
     meldung.textContent = "Verbinde …";
